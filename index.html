@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sifir Bintang ⭐ Sifir 2–6</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap');
+
+  :root {
+    --bg: #0f1035;
+    --card: #1a1f5e;
+    --accent: #f9c23c;
+    --green: #3dffa0;
+    --red: #ff5c7a;
+    --purple: #c97bff;
+    --text: #ffffff;
+    --muted: #8890c4;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 18px;
+    animation: fadeDown .5s ease;
+  }
+  header h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: 0 2px 12px #f9c23c44;
+  }
+  header p { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+
+  /* ── STAR BAR ── */
+  #starBar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border-radius: 40px;
+    padding: 8px 20px;
+    margin-bottom: 18px;
+    font-size: .95rem;
+    font-weight: 700;
+    box-shadow: 0 4px 16px #0007;
+  }
+  #starBar span { color: var(--accent); font-size: 1.4rem; }
+  #streakBadge {
+    background: #ff5c7a22;
+    color: var(--red);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: .8rem;
+    font-weight: 800;
+    margin-left: 8px;
+  }
+
+  /* ── MODE PICKER ── */
+  #modePicker {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .modeBtn {
+    background: var(--card);
+    border: 2px solid transparent;
+    color: var(--muted);
+    border-radius: 30px;
+    padding: 8px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: .85rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .modeBtn.active, .modeBtn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #f9c23c18;
+  }
+
+  /* ── TABLE SELECTOR ── */
+  #tablePicker {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+    justify-content: center;
+  }
+  .tBtn {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 3px solid var(--card);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .tBtn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0f1035;
+    transform: scale(1.12);
+    box-shadow: 0 0 16px #f9c23c66;
+  }
+
+  /* ── SIFIR TABLE ── */
+  #tableView {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px #0009;
+    animation: fadeUp .4s ease;
+  }
+  #tableView h2 {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .tableRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #ffffff12;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background .15s;
+  }
+  .tableRow:hover { background: #ffffff0d; padding-left: 8px; }
+  .tableRow .eq { color: var(--green); font-size: 1.3rem; font-weight: 900; }
+  .tableRow .ans { color: var(--accent); font-weight: 900; }
+
+  /* ── DRILL CARD ── */
+  #drillView {
+    width: 100%;
+    max-width: 380px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    animation: fadeUp .4s ease;
+  }
+
+  #progress {
+    width: 100%;
+    background: var(--card);
+    border-radius: 30px;
+    height: 10px;
+    overflow: hidden;
+  }
+  #progressFill {
+    height: 10px;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    border-radius: 30px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  #questionCard {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 34px 24px 28px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 32px #0009;
+    border: 2px solid transparent;
+    transition: border-color .3s;
+  }
+  #questionCard.correct { border-color: var(--green); box-shadow: 0 0 24px #3dffa044; }
+  #questionCard.wrong   { border-color: var(--red);   box-shadow: 0 0 24px #ff5c7a44; }
+
+  #questionLabel {
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  #question {
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+  #question .xsymbol { color: var(--purple); }
+  #question .qmark   { color: var(--accent); }
+  #feedback {
+    font-size: 1.5rem;
+    font-weight: 800;
+    min-height: 40px;
+    transition: all .3s;
+  }
+  .feedOk   { color: var(--green); }
+  .feedWrong{ color: var(--red); }
+
+  /* ── CHOICES ── */
+  #choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+  .choiceBtn {
+    background: var(--card);
+    border: 3px solid #ffffff15;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    padding: 22px 0;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .choiceBtn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: scale(1.04);
+    box-shadow: 0 0 16px #f9c23c33;
+  }
+  .choiceBtn.correct-ans { background: #3dffa022; border-color: var(--green); color: var(--green); }
+  .choiceBtn.wrong-ans   { background: #ff5c7a22; border-color: var(--red);   color: var(--red);   }
+
+  /* ── TYPE INPUT ── */
+  #typeArea {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+  }
+  #typeInput {
+    background: var(--card);
+    border: 3px solid #ffffff20;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    text-align: center;
+    width: 100%;
+    padding: 20px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  #typeInput:focus { border-color: var(--accent); }
+  #submitBtn {
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    color: #0f1035;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 900;
+    padding: 16px 40px;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity .2s, transform .1s;
+  }
+  #submitBtn:hover { opacity: .88; transform: scale(1.02); }
+
+  /* ── RESULT SCREEN ── */
+  #resultView {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    animation: fadeUp .4s ease;
+  }
+  #resultCard {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 36px 24px;
+    width: 100%;
+    box-shadow: 0 8px 32px #0009;
+  }
+  #resultEmoji { font-size: 4rem; margin-bottom: 10px; }
+  #resultTitle { font-size: 1.8rem; font-weight: 900; color: var(--accent); margin-bottom: 8px; }
+  #resultScore { font-size: 1.1rem; color: var(--muted); }
+  #resultScore strong { color: var(--text); font-size: 1.4rem; }
+  #wrongList { text-align: left; width: 100%; margin-top: 14px; }
+  #wrongList h3 { color: var(--red); font-size: .9rem; margin-bottom: 8px; }
+  .wrongItem {
+    background: #ff5c7a15;
+    border-left: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 7px 12px;
+    margin-bottom: 6px;
+    font-size: .95rem;
+    font-weight: 700;
+  }
+  .wrongItem .correct-part { color: var(--green); }
+
+  .bigBtn {
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    color: #0f1035;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    padding: 16px 0;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity .2s;
+  }
+  .bigBtn:hover { opacity: .85; }
+  .bigBtn.outline {
+    background: transparent;
+    border: 2px solid var(--muted);
+    color: var(--muted);
+  }
+  .bigBtn.outline:hover { border-color: var(--text); color: var(--text); opacity: 1; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp   { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity:0; transform: translateY(-14px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.25)} 70%{transform:scale(.92)} 100%{transform:scale(1)} }
+  .pop { animation: pop .4s ease; }
+
+  /* ── EMOJI BURST ── */
+  #burst { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+  .emoji-particle {
+    position: absolute;
+    font-size: 1.6rem;
+    animation: fall 1.2s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes fall {
+    0%   { opacity:1; transform: translateY(0) scale(1); }
+    100% { opacity:0; transform: translateY(160px) scale(.4) rotate(30deg); }
+  }
+</style>
+</head>
+<body>
+
+<div id="burst"></div>
+
+<header>
+  <h1>⭐ Sifir Bintang</h1>
+  <p>Latihan Sifir 2 hingga 6 — seronok &amp; berkesan!</p>
+</header>
+
+<!-- STAR BAR -->
+<div id="starBar">
+  <span>⭐</span>
+  <span id="starCount">0</span> bintang
+  <div id="streakBadge">🔥 0 berturut</div>
+</div>
+
+<!-- MODE PICKER -->
+<div id="modePicker">
+  <button class="modeBtn active" onclick="setMode('table')">📖 Hafal Sifir</button>
+  <button class="modeBtn" onclick="setMode('mcq')">🎯 Latihan Pilihan</button>
+  <button class="modeBtn" onclick="setMode('type')">✏️ Taip Jawapan</button>
+</div>
+
+<!-- TABLE SELECTOR -->
+<div id="tablePicker">
+  <button class="tBtn active" onclick="selectTable(2)">2</button>
+  <button class="tBtn" onclick="selectTable(3)">3</button>
+  <button class="tBtn" onclick="selectTable(4)">4</button>
+  <button class="tBtn" onclick="selectTable(5)">5</button>
+  <button class="tBtn" onclick="selectTable(6)">6</button>
+</div>
+
+<!-- TABLE VIEW -->
+<div id="tableView">
+  <h2 id="tableTitle">Sifir 2</h2>
+  <div id="tableRows"></div>
+</div>
+
+<!-- DRILL VIEW -->
+<div id="drillView">
+  <div id="progress"><div id="progressFill"></div></div>
+  <div id="questionCard">
+    <div id="questionLabel">SOALAN</div>
+    <div id="question"></div>
+    <div id="feedback"></div>
+  </div>
+  <div id="choices"></div>
+  <div id="typeArea">
+    <input id="typeInput" type="number" inputmode="numeric" placeholder="?" />
+    <button id="submitBtn" onclick="submitType()">Semak ✓</button>
+  </div>
+</div>
+
+<!-- RESULT VIEW -->
+<div id="resultView">
+  <div id="resultCard">
+    <div id="resultEmoji">🏆</div>
+    <div id="resultTitle">Tahniah!</div>
+    <div id="resultScore"></div>
+    <div id="wrongList"></div>
+  </div>
+  <button class="bigBtn" onclick="restartDrill()">🔁 Cuba Lagi</button>
+  <button class="bigBtn outline" onclick="backToTable()">📖 Semak Semula Sifir</button>
+</div>
+
+<script>
+// ─── AUDIO ───────────────────────────────
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playCorrect() {
+  const ctx = getAudioCtx();
+  // Cheerful ascending ding-ding-ding
+  const notes = [523.25, 659.25, 783.99]; // C5 E5 G5
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+    gain.gain.setValueAtTime(0, ctx.currentTime + i * 0.12);
+    gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + i * 0.12 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
+    osc.start(ctx.currentTime + i * 0.12);
+    osc.stop(ctx.currentTime + i * 0.12 + 0.32);
+  });
+}
+
+function playWrong() {
+  const ctx = getAudioCtx();
+  // Low descending buzz
+  const notes = [220, 185];
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
+    gain.gain.setValueAtTime(0, ctx.currentTime + i * 0.18);
+    gain.gain.linearRampToValueAtTime(0.25, ctx.currentTime + i * 0.18 + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.28);
+    osc.start(ctx.currentTime + i * 0.18);
+    osc.stop(ctx.currentTime + i * 0.18 + 0.3);
+  });
+}
+
+function playWin() {
+  const ctx = getAudioCtx();
+  // Victory fanfare: C E G C(high)
+  const notes = [523.25, 659.25, 783.99, 1046.50];
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
+    gain.gain.setValueAtTime(0, ctx.currentTime + i * 0.15);
+    gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + i * 0.15 + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.4);
+    osc.start(ctx.currentTime + i * 0.15);
+    osc.stop(ctx.currentTime + i * 0.15 + 0.42);
+  });
+}
+
+// ─── STATE ───────────────────────────────
+let mode = 'table';
+let currentTable = 2;
+let stars = 0;
+let streak = 0;
+
+// Drill state
+let drillQuestions = [];
+let drillIndex = 0;
+let drillCorrect = 0;
+let drillWrong = [];
+let answered = false;
+
+// ─── INIT ────────────────────────────────
+window.onload = () => {
+  renderTable(2);
+};
+
+// ─── MODE ────────────────────────────────
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.modeBtn').forEach((b, i) => {
+    b.classList.toggle('active', ['table','mcq','type'][i] === m);
+  });
+
+  document.getElementById('tableView').style.display = 'none';
+  document.getElementById('drillView').style.display = 'none';
+  document.getElementById('resultView').style.display = 'none';
+
+  if (m === 'table') {
+    document.getElementById('tablePicker').style.display = 'flex';
+    document.getElementById('tableView').style.display = 'block';
+  } else {
+    document.getElementById('tablePicker').style.display = 'flex';
+    startDrill();
+  }
+}
+
+// ─── TABLE SELECT ─────────────────────────
+function selectTable(n) {
+  currentTable = n;
+  document.querySelectorAll('.tBtn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.textContent) === n);
+  });
+  if (mode === 'table') renderTable(n);
+  else startDrill();
+}
+
+// ─── RENDER TABLE ─────────────────────────
+function renderTable(n) {
+  document.getElementById('tableTitle').textContent = `Sifir ${n}`;
+  const container = document.getElementById('tableRows');
+  container.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const row = document.createElement('div');
+    row.className = 'tableRow';
+    row.innerHTML = `
+      <span>${n} <span style="color:var(--purple)">×</span> ${i}</span>
+      <span class="eq">=</span>
+      <span class="ans">${n * i}</span>
+    `;
+    row.onclick = () => { row.classList.add('pop'); setTimeout(() => row.classList.remove('pop'), 400); };
+    container.appendChild(row);
+  }
+}
+
+// ─── DRILL ────────────────────────────────
+function startDrill() {
+  // Build 10 questions from current table
+  drillQuestions = [];
+  for (let i = 1; i <= 10; i++) {
+    drillQuestions.push({ a: currentTable, b: i, ans: currentTable * i });
+  }
+  // Shuffle
+  drillQuestions = drillQuestions.sort(() => Math.random() - .5);
+  drillIndex = 0;
+  drillCorrect = 0;
+  drillWrong = [];
+
+  document.getElementById('tableView').style.display = 'none';
+  document.getElementById('resultView').style.display = 'none';
+  const dv = document.getElementById('drillView');
+  dv.style.display = 'flex';
+
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = drillQuestions[drillIndex];
+  document.getElementById('progressFill').style.width = `${(drillIndex / drillQuestions.length) * 100}%`;
+  document.getElementById('question').innerHTML =
+    `${q.a} <span class="xsymbol">×</span> ${q.b} <span class="qmark">= ?</span>`;
+  document.getElementById('feedback').textContent = '';
+  const card = document.getElementById('questionCard');
+  card.className = '';
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = '';
+
+  if (mode === 'mcq') {
+    document.getElementById('choices').style.display = 'grid';
+    document.getElementById('typeArea').style.display = 'none';
+    renderChoices(q);
+  } else {
+    document.getElementById('choices').style.display = 'none';
+    const ta = document.getElementById('typeArea');
+    ta.style.display = 'flex';
+    const inp = document.getElementById('typeInput');
+    inp.value = '';
+    inp.disabled = false;
+    setTimeout(() => inp.focus(), 100);
+  }
+}
+
+function renderChoices(q) {
+  const container = document.getElementById('choices');
+  container.innerHTML = '';
+  const options = generateOptions(q.ans);
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'choiceBtn';
+    btn.textContent = opt;
+    btn.onclick = () => checkMCQ(opt, q.ans, btn);
+    container.appendChild(btn);
+  });
+}
+
+function generateOptions(correct) {
+  const set = new Set([correct]);
+  while (set.size < 4) {
+    const delta = (Math.random() < .5 ? 1 : -1) * (Math.floor(Math.random() * 4) + 1) * currentTable;
+    const v = correct + delta;
+    if (v > 0) set.add(v);
+  }
+  return [...set].sort(() => Math.random() - .5);
+}
+
+function checkMCQ(chosen, correct, btn) {
+  if (answered) return;
+  answered = true;
+  const q = drillQuestions[drillIndex];
+
+  document.querySelectorAll('.choiceBtn').forEach(b => {
+    b.disabled = true;
+    if (parseInt(b.textContent) === correct) b.classList.add('correct-ans');
+  });
+
+  if (chosen === correct) {
+    btn.classList.add('correct-ans');
+    registerCorrect(q);
+  } else {
+    btn.classList.add('wrong-ans');
+    registerWrong(q);
+  }
+}
+
+function submitType() {
+  if (answered) return;
+  const q = drillQuestions[drillIndex];
+  const val = parseInt(document.getElementById('typeInput').value);
+  if (isNaN(val)) return;
+  answered = true;
+  document.getElementById('typeInput').disabled = true;
+
+  if (val === q.ans) {
+    registerCorrect(q);
+  } else {
+    registerWrong(q);
+    document.getElementById('typeInput').style.borderColor = 'var(--red)';
+  }
+}
+
+document.getElementById('typeInput')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitType();
+});
+
+function registerCorrect(q) {
+  drillCorrect++;
+  streak++;
+  stars += (streak >= 3 ? 2 : 1);
+  updateHUD();
+  playCorrect();
+  document.getElementById('feedback').innerHTML = `<span class="feedOk">${pickPraise()}</span>`;
+  document.getElementById('questionCard').classList.add('correct');
+  burst(['⭐','✨','🌟']);
+  setTimeout(nextQuestion, 1100);
+}
+
+function registerWrong(q) {
+  streak = 0;
+  updateHUD();
+  playWrong();
+  drillWrong.push(q);
+  document.getElementById('feedback').innerHTML = `<span class="feedWrong">Jawapan: ${q.ans} 😢</span>`;
+  document.getElementById('questionCard').classList.add('wrong');
+  setTimeout(nextQuestion, 1500);
+}
+
+function nextQuestion() {
+  drillIndex++;
+  if (drillIndex >= drillQuestions.length) {
+    showResult();
+  } else {
+    showQuestion();
+  }
+}
+
+// ─── RESULT ──────────────────────────────
+function showResult() {
+  document.getElementById('drillView').style.display = 'none';
+  const rv = document.getElementById('resultView');
+  rv.style.display = 'flex';
+
+  const pct = Math.round((drillCorrect / drillQuestions.length) * 100);
+  let emoji = pct === 100 ? '🏆' : pct >= 80 ? '🌟' : pct >= 60 ? '😊' : '💪';
+  let title = pct === 100 ? 'Sempurna!' : pct >= 80 ? 'Hebat!' : pct >= 60 ? 'Bagus!' : 'Teruskan!';
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultScore').innerHTML =
+    `<strong>${drillCorrect}</strong> / ${drillQuestions.length} betul &nbsp;·&nbsp; ${pct}%`;
+
+  const wl = document.getElementById('wrongList');
+  wl.innerHTML = '';
+  if (drillWrong.length > 0) {
+    const h = document.createElement('h3');
+    h.textContent = '⚠ Perlu ulang:';
+    wl.appendChild(h);
+    drillWrong.forEach(q => {
+      const d = document.createElement('div');
+      d.className = 'wrongItem';
+      d.innerHTML = `${q.a} × ${q.b} = <span class="correct-part">${q.ans}</span>`;
+      wl.appendChild(d);
+    });
+  }
+
+  if (pct === 100) { playWin(); burst(['🏆','🎉','⭐','✨','🌟','🎊'], 20); }
+}
+
+function restartDrill() {
+  document.getElementById('resultView').style.display = 'none';
+  startDrill();
+}
+
+function backToTable() {
+  document.getElementById('resultView').style.display = 'none';
+  setMode('table');
+  document.querySelectorAll('.modeBtn').forEach((b, i) => b.classList.toggle('active', i === 0));
+}
+
+// ─── HUD ─────────────────────────────────
+function updateHUD() {
+  document.getElementById('starCount').textContent = stars;
+  document.getElementById('streakBadge').textContent = `🔥 ${streak} berturut`;
+}
+
+// ─── PRAISE ──────────────────────────────
+const praises = ['Betul! 🎉','Mantap! ⭐','Bagus! 👏','Hebat! 🌟','Power! 💥','Terer! 🚀','Bijak! 🧠'];
+function pickPraise() {
+  return praises[Math.floor(Math.random() * praises.length)];
+}
+
+// ─── EMOJI BURST ─────────────────────────
+function burst(emojis, count = 10) {
+  const container = document.getElementById('burst');
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'emoji-particle';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = `${10 + Math.random() * 80}%`;
+      el.style.top = `${5 + Math.random() * 40}%`;
+      el.style.animationDuration = `${.8 + Math.random() * .8}s`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 1600);
+    }, i * 60);
+  }
+}
+</script>
+</body>
+</html>
